@@ -1,6 +1,7 @@
 {
-  "what": "Synthesizer with 6 engines: DX7, Prophet-5, Juno-106, Casio CZ1, SID, Jupiter-08. Single, Dual and Split mode. Favorites list...",
-  "author": "Raul Gama",
+  "what": "VintageS (VintageM) – Sound-focused synthesizer module for M-VAVE FM-1",
+  "author": "jazzfolderPARLA",
   "kinds": ["synth"],
+  "sounds": "licensed: GPL-3.0-only (Prophet-5, CZ-1, SID and FM6 banks from Melodee; Juno-106 from fm-106; Jupiter-8 from Mini-Ju08; OB-X/OB-8 from OberVave)",
   "verify": "hub-71957f4d"
 }
