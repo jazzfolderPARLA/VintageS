@@ -16,8 +16,8 @@ itself based on [Felucca](https://github.com/hugelton/Felucca) by Leo Kuroshita
 - Two-track mixer on the GLO page (volume and pan per track)
 - Three insert effects per track plus a shared effects chain (CHAIN or SPLIT routing)
 - Preset browser with categories, favorites and a recent list
-- Save presets only, together with their effect settings ⚠️
-- Configurable pitch bend range (−12 to +12) per track ⚠️
+- Save presets only, together with their effect settings
+- Configurable pitch bend range (−12 to +12) per track
 - Custom boot screen
 - Stereo USB audio, class-compliant USB MIDI and TRS MIDI
 - Native SysEx import/export (DX7, CZ-1, Prophet)
@@ -33,14 +33,14 @@ itself based on [Felucca](https://github.com/hugelton/Felucca) by Leo Kuroshita
 | **FM6** | Classic 6-operator FM, Dexed-based: 32 algorithms, up to 16 voices, operator, envelope, LFO and pitch-envelope pages, DX7 SysEx import, 64 native user slots (F001–F064). Selectable MODERN / MARK I / OPL engine modes. |
 | **CZ-1** | Native Casio CZ-1 tones: two lines with their own eight-point pitch, timbre and volume envelopes, ring and noise modulation, detune and vibrato. 64 Casio factory presets and 128 native user slots (Z001–Z128). |
 | **SID** | Commodore MOS 6581 / 8580 modelled at register level (reSID-based): three oscillators, pulse, triangle, saw and noise, ring mod, hard sync, the chip's own envelope generator and filter curves. 32 factory presets; MODEL switches between 6581 and 8580. |
-| **OberVave** (bank E) ⚠️ | Engine based on [zvenson/obervave](https://github.com/zvenson/obervave) with its own sound bank. Works in single mode only (no dual or split). |
-| *(other banks)* ⚠️ | Add the rest of your banks here (A–E) with their real names. |
+| **JUNO** (bank E) | Juno-style engine with its own sound bank. ⚠️ Add a one-line description (voices, DCO, chorus, etc.) and say whether it still works in single mode only. |
+| *(other banks)* ⚠️ | List here any other engine/bank currently in the firmware (for example Jupiter-8) with its bank letter. |
 
 The DRUM engine was removed to free space for the other engines.
 
 ### Selecting a bank
 Long-press **SCL** to enter the sound banks, then turn **SELECT** to switch
-between banks (A, B, C, D, E…). ⚠️
+between banks (A, B, C, D, E…).
 
 ---
 
@@ -78,7 +78,7 @@ Turn **PRESETS** to open the sound browser.
 
 ---
 
-## Saving presets ⚠️
+## Saving presets
 
 **SAVE** only saves presets (there are no projects in this firmware):
 
@@ -102,7 +102,7 @@ contiguous range of USER or STORE slots. Release, then tap OCT+ for
 
 ---
 
-## Two-track mixer (GLO page) ⚠️
+## Two-track mixer (GLO page)
 
 Press **GLO** to open the global page:
 
@@ -117,7 +117,7 @@ Press **GLO** to open the global page:
 
 ---
 
-## Pitch bend range ⚠️
+## Pitch bend range
 
 For engines that don't store the bend range inside the preset, go to
 **GLO > MIDI > BEND 1 / BEND 2** and set the range from **−12 to +12**
@@ -212,7 +212,7 @@ matter how many tracks feed it.
 
 - Melodee by Ellic Studio (Kerem Kilic, @keremimo)
 - Based on Felucca by Leo Kuroshita (@kurogedelic), Hügelton Instruments
-- OberVave engine: zvenson/obervave ⚠️
+- JUNO engine: ⚠️ add source/author and license
 - FM6: msfa from Dexed (Apache-2.0); CZ-1: uPD933 model by Devin Acker in MAME (BSD-3-Clause);
   SID: after reSID by Dag Lem (GPL-2.0-or-later); Prophet-5 programs by Sequential
 - Font: Rubik (SIL OFL 1.1)
