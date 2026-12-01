@@ -16,7 +16,7 @@ typedef struct {
     uint32_t phase, age, epoch, pos;
     int32_t rng, random, mix;
     int16_t rate, character;
-    uint8_t type, mono, decim, failed;
+    uint8_t type, mono, decim, failed, wet_only;   /* wet_only: a shared reverb that returns no dry copy (set by the bus) */
     int32_t echo, damp[4];
     uint16_t comb[4];
     uint16_t rev_pos[8], rev_span[8], rev_ap[8];
@@ -225,6 +225,13 @@ static inline __attribute__((always_inline)) void fx_return(int32_t target,uint3
     fx_left[i]=l+fx_scale(wl-l,(uint32_t)*mix*2u);
     fx_right[i]=mono?fx_left[i]:type==FX_WIDTH?r:r+fx_scale(wr-r,(uint32_t)*mix*2u);
 }
+/* The return of a shared reverb that is first in its chain (or in its own SPLIT bus): its input is a copy of what the master already
+ * carries dry, so MIX below 100 % must only lower the wet level; the blend of fx_return would add that dry copy a second time. */
+static inline __attribute__((always_inline)) void fx_return_wet(int32_t target,uint32_t i,int32_t wl,int32_t wr,int32_t *mix)
+{
+    if(*mix!=target)*mix+=fx_limit(target-*mix,-128,128);
+    fx_left[i]=fx_scale(wl,(uint32_t)*mix*2u);fx_right[i]=fx_scale(wr,(uint32_t)*mix*2u);
+}
 /* Tiny time effects run at FS/4. ECHO: 10..370 ms, 8 KiB. ROOM: four
  * damped combs at 13..26 ms, 2 KiB. They are intentionally lo-fi. */
 static __attribute__((noinline,section(".dsp_text"))) void fx_time(fx_state_t *restrict f,int16_t *restrict mem,uint32_t n,int32_t target)
@@ -318,11 +325,20 @@ static inline __attribute__((always_inline)) int32_t fx_reverb_softclip(int32_t 
     else y=TANH_Q15[i]+((TANH_Q15[i+1]-TANH_Q15[i])*(a&255)>>8);
     return x<0?-y:y;
 }
+/* Soft knee for the reverb's 16-bit tank and its output: linear up to t, then a quadratic curve whose slope is 1 at the knee and 0 at
+ * t + 2^(sh-2). A clamp has a corner that, at FS/8, images into the harsh highs; tanh bends from the first sample and, with the wet gain
+ * that came with it, never left the signal alone. Here nothing below t changes. t = 24575, sh = 15 ends exactly at 32767. */
+static inline __attribute__((always_inline)) int32_t fx_reverb_soft(int32_t x,int32_t t,uint32_t sh)
+{
+    int32_t a=x<0?-x:x;
+    if(a>t){int32_t e=a-t,m=1<<(sh-1);if(e>m)e=m;a=t+e-((e*e)>>sh);}
+    return x<0?-a:a;
+}
 static inline __attribute__((always_inline)) int32_t fx_reverb_ap(fx_state_t *f,int16_t *mem,uint32_t k,int32_t x,uint32_t off)
 {
     uint32_t pos=f->rev_ap[k];int32_t delayed=mem[off+pos];
     int32_t y=delayed-fx_reverb_mul(x,42598u); /* g = 0.65 */
-    mem[off+pos]=(int16_t)fx_limit(x+fx_reverb_mul(y,42598u),-32767,32767);
+    mem[off+pos]=(int16_t)fx_reverb_soft(x+fx_reverb_mul(y,42598u),24575,15);
     if(++pos>=REV_AP_LEN[k])pos=0;f->rev_ap[k]=(uint16_t)pos;
     return y;
 }
@@ -350,7 +366,8 @@ static __attribute__((noinline,section(".dsp_text"))) void fx_reverb(fx_state_t 
      * Keep this work at FS/8: no additional delay memory or synth-rate DSP. */
     int32_t a=f->rev_input,b=f->rev_input2,previous=f->echo,difference=f->damp[0],low=f->damp[1];
     uint32_t phase=f->decim;
-    int32_t mix=f->mix,tone=166+f->character*80/127,level=724+f->character*3;
+    /* The wet makeup is one constant (2.83x): it used to rise to 4.32x with DEPTH, which already lengthens the tail, and tanh then ate the rest. */
+    int32_t mix=f->mix,tone=166+f->character*80/127,level=724;uint32_t wet_only=f->wet_only;
     for(uint32_t i=0;i<n;i++){
         int32_t mono=fx_div_pow2(fx_left[i]+fx_right[i],1);
         a=(int32_t)((uint32_t)a+(uint32_t)mono);b=(int32_t)((uint32_t)b+(uint32_t)a);
@@ -364,7 +381,7 @@ static __attribute__((noinline,section(".dsp_text"))) void fx_reverb(fx_state_t 
             input+=fx_div_pow2(input-previous_input,2);
             int32_t v[8],x;uint32_t off=0;
             f->rev_dc+=((float)input-f->rev_dc)*0.006f;
-            x=fx_limit(fx_div_pow2((int32_t)((float)input-f->rev_dc),2),-16000,16000);
+            x=fx_reverb_soft(fx_div_pow2((int32_t)((float)input-f->rev_dc),2),12287,14);
             off=1610u;
             for(uint32_t k=0;k<4u;k++){x=fx_reverb_ap(f,mem,k,x,off);off+=REV_AP_LEN[k];}
             off=0;int32_t sum=0;
@@ -389,19 +406,19 @@ static __attribute__((noinline,section(".dsp_text"))) void fx_reverb(fx_state_t 
             off=0;
             for(uint32_t k=0;k<8u;k++){
                 int32_t feedback=fx_reverb_mul(v[k]-shared,(uint32_t)f->rev_gain[k]);
-                mem[off+f->rev_pos[k]]=(int16_t)fx_limit(feedback+((k&1u)?-x:x),-32767,32767);
+                mem[off+f->rev_pos[k]]=(int16_t)fx_reverb_soft(feedback+((k&1u)?-x:x),24575,15);
                 if(++f->rev_pos[k]>=REV_LEN[k])f->rev_pos[k]=0;off+=REV_LEN[k];
             }
             off=1768u;
             l=fx_reverb_ap(f,mem,4,l,off);off+=REV_AP_LEN[4];l=fx_reverb_ap(f,mem,5,l,off);off+=REV_AP_LEN[5];
             r=fx_reverb_ap(f,mem,6,r,off);off+=REV_AP_LEN[6];r=fx_reverb_ap(f,mem,7,r,off);
-            /* Round only hot wet peaks; the dry signal remains untouched. */
+            /* Linear wet return; only a peak beyond 24575 goes through the knee, and it cannot pass 32767. The dry signal remains untouched. */
             f->rev_prev_l=f->rev_l;f->rev_prev_r=f->rev_r;
-            f->rev_l=fx_reverb_softclip(fx_div_pow2(l*level,8));f->rev_r=fx_reverb_softclip(fx_div_pow2(r*level,8));
+            f->rev_l=fx_reverb_soft(fx_div_pow2(l*level,8),24575,15);f->rev_r=fx_reverb_soft(fx_div_pow2(r*level,8),24575,15);
         }
         int32_t l=f->rev_prev_l+fx_div_pow2((f->rev_l-f->rev_prev_l)*(phase+1u),3);
         int32_t r=f->rev_prev_r+fx_div_pow2((f->rev_r-f->rev_prev_r)*(phase+1u),3);
-        fx_return(target,0,0,i,l,r,&mix);
+        if(wet_only)fx_return_wet(target,i,l,r,&mix);else fx_return(target,0,0,i,l,r,&mix);
         phase=(phase+1u)&7u;
     }
     f->mix=mix;f->decim=(uint8_t)phase;f->rev_input=a;f->rev_input2=b;f->echo=previous;f->damp[0]=difference;f->damp[1]=low;
@@ -679,8 +696,8 @@ static void fx_bus_kernel(void *unused)
         for(uint32_t slot=0;slot<FX_SLOTS;slot++){
             if(!fx_bus_plan[slot].active){fx_bus_slot_mix[slot]=0;continue;}
             const int32_t *l=slot?fx_send_extra_l[slot-1u]:fx_send_l,*r=slot?fx_send_extra_r[slot-1u]:fx_send_r;
-            memcpy(fx_left,l,fx_bus_n*sizeof *l);memcpy(fx_right,r,fx_bus_n*sizeof *r);
-            fx_bus_result|=fx_slot_run(&fx_bus_plan[slot],fx_bus_n);
+            for(uint32_t i=0;i<fx_bus_n;i++){fx_left[i]=fx_atmos_in(l[i]);fx_right[i]=fx_atmos_in(r[i]);}
+            fx_bus_result|=fx_slot_run(&fx_bus_plan[slot],fx_bus_n);fx_atmos_out(fx_bus_n);
             int32_t gain=fx_bus_slot_mix[slot],target=fx_bus_plan[slot].target?32768:0;
             for(uint32_t i=0;i<fx_bus_n;i++){
                 if(gain!=target)gain+=fx_limit(target-gain,-128,128);
@@ -689,7 +706,10 @@ static void fx_bus_kernel(void *unused)
             fx_bus_slot_mix[slot]=gain;
         }
         memcpy(fx_left,fx_bus_sum_l,fx_bus_n*sizeof *fx_left);memcpy(fx_right,fx_bus_sum_r,fx_bus_n*sizeof *fx_right);
-    }else for(uint32_t slot=0;slot<FX_SLOTS;slot++)fx_bus_result|=fx_slot_run(&fx_bus_plan[slot],fx_bus_n);
+    }else{
+        for(uint32_t slot=0;slot<FX_SLOTS;slot++)fx_bus_result|=fx_slot_run(&fx_bus_plan[slot],fx_bus_n);
+        fx_atmos_out(fx_bus_n);
+    }
 #if defined(MELODEE_FX_PROFILE) && MELODEE_FX_PROFILE && defined(FM1_IRQ_TARGET)
     if(on){uint32_t elapsed=fm1_ticks()-start+fx_profile_bus_setup;fx_profile_ticks[0]+=elapsed;if(elapsed>fx_profile_max[0])fx_profile_max[0]=elapsed;fx_profile_blocks[0]++;}
 #endif
@@ -719,7 +739,13 @@ static void fx_bus_start(uint32_t n)
     /* A later allocation may compact earlier handles; snapshot pointers only
      * after all three preparations have completed. */
     for(uint32_t slot=0;slot<FX_SLOTS;slot++)if(fx_bus_plan[slot].active && fx_bus_plan[slot].f->type>=FX_ECHO)fx_bus_plan[slot].mem=resource[RES_FX0+NPART*FX_SLOTS+slot].ptr;
-    for(uint32_t i=0;i<n;i++){fx_left[i]=fx_send_l[i];fx_right[i]=fx_send_r[i];}
+    /* Same gain staging as a track's inserts: a sum of sends is far past the +-32767 of the effects' memories, so it enters at half level
+     * through the smooth knee of fx_atmos_in and the bus leaves doubled (fx_atmos_out, in the kernel). SPLIT loads its own sends there. */
+    for(uint32_t i=0;i<n;i++){fx_left[i]=fx_atmos_in(fx_send_l[i]);fx_right[i]=fx_atmos_in(fx_send_r[i]);}
+    {   /* the first active reverb of a CHAIN, and every reverb of SPLIT, take their input from a send: no dry copy in their return */
+        uint32_t first=FX_SLOTS;for(uint32_t slot=0;slot<FX_SLOTS;slot++)if(fx_bus_plan[slot].active){first=slot;break;}
+        for(uint32_t slot=0;slot<FX_SLOTS;slot++)if(fx_bus_plan[slot].active)fx_bus_plan[slot].f->wet_only=(uint8_t)(fx_bus_separate || slot==first);
+    }
 #if defined(MELODEE_FX_PROFILE) && MELODEE_FX_PROFILE && defined(FM1_IRQ_TARGET)
     fx_profile_bus_setup=fm1_ticks()-start;
 #endif
