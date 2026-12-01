@@ -44,7 +44,7 @@
 | **CZ-1** | **Casio Phase Distortion:** Dual lines with independent 8-point pitch, timbre, and volume envelopes, ring & noise mod, detune, and vibrato. | **Native CZ Engine**<br>`64 Factory` · `128 User (Z001–Z128)` |
 | **SID** | **Commodore MOS 6581 / 8580 (reSID):** Register-level emulation with 3 oscillators, pulse, triangle, saw, noise, ring mod, hard sync, and switchable chip models. | **6581 / 8580 Models**<br>`32 Factory Presets` |
 | **JUNO** *(Bank E)* | **Juno-Style Synth:** ⚠️ *Add a one-line description (voices, DCO, chorus, etc.) and note if single-mode only.* | ⚠️ *Add voices / slots* |
-| **Other Banks** ⚠️ | ⚠️ *List any additional engines/banks (e.g., Jupiter-8) with their assigned bank letter.* | ⚠️ *Add details* |
+| **OBERVAVE** Bank F) * Oberheim.* | ⚠️ *Add details* |
 
 <br>
 
