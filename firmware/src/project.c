@@ -554,28 +554,23 @@ static int project_save(uint32_t slot) { return project_save_as(slot, 0); }
 
 /* Hold SAVE or SAVE + REC (ui_input.c, stopped): the music back to the slot it was loaded from or last saved to, at once ("SAVED
  * B"); a new one (the template, the power-on sounds) has none yet: PROJECT opens on a free slot, SAVE picked */
-static uint32_t project_free_slot(void);
+static int project_old(uint32_t slot);
 static void project_quick_save(void)
 {
-    uint32_t i;
-    if (proj_cur < 4u) {
-        uint32_t slot = proj_cur;
-        if (!project_save(slot)) {
-            char b[12] = "SAVED A";
-            b[6] = (char)('A' + slot);
-            ui_message(b);
+    uint32_t slot = proj_cur;
+    char b[12] = "SAVED A";
+    if (slot >= 4u) {                                   /* a new project, no slot yet (no PROJECT page now): the first free one */
+        for (slot = 0; slot < 4u && (project_used(slot) || project_old(slot)); slot++)
+            ;
+        if (slot >= 4u) {
+            ui_message("PROJECTS FULL");
+            return;
         }
-        return;
     }
-    song.g[G_SLOT] = (int16_t)(project_free_slot() + 1u);
-    for (i = 0; i < NPAGES && PAGES[i].graph != GR_SLOTS; i++)
-        ;
-    ui.home = 0;
-    ui.page = (uint8_t)i;
-    page_entered();
-    ui.act = 4;                                         /* (SAVE: OCT+ names and writes it) */
-    ui.force = 1;
-    ui_message("NEW PROJECT: PICK SLOT");
+    if (!project_save(slot)) {
+        b[6] = (char)('A' + slot);
+        ui_message(b);
+    }
 }
 /* autosave (ui_input.c autosave_poll: stopped, untouched a while): the music back to the slot it was loaded from or last
  * saved to when it differs from what that slot holds ("SAVED B"); a new project (no slot yet) waits for a save */
