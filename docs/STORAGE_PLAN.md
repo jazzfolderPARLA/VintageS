@@ -74,7 +74,8 @@ compared value by value with the old generator's.
 
 ## Where we stand (before the work)
 
-The FM-1 has a 1 MiB SPI NOR (Puya, JEDEC `0x856014`, checked at boot by `persist_boot`). There is no
+The FM-1 has a 1 MiB SPI NOR (Puya P25Q80, JEDEC `0x856014`; the units sold since autumn 2026 carry a UC25HQ80,
+`0xB36014`, same size, layout and commands; `persist_boot` accepts both and stays RAM-only on any other id). There is no
 larger part to move to, so every gain is a reallocation.
 
 | Region | Sectors | Bytes | Notes |
