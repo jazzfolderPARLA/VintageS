@@ -1,3 +1,9 @@
+<img width="1024" height="1024" alt="Vintage Module Logo" src="https://github.com/user-attachments/assets/1b97d7eb-265d-4e80-8254-6e1c8cc76595" />
+
+UPDATE 3.12.26
+
+Compatible with NEW DEVICES!!
+
 # VintageS (VintageM) – Custom firmware for the M-VAVE FM-1
 
 A sound-focused firmware for the M-VAVE FM-1: a synthesizer module with
