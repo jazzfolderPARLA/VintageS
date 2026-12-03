@@ -51,7 +51,10 @@ static int st_prog(uint32_t off, const void *src, uint32_t n)
 }
 static uint32_t irq_save(void) { return 0; }
 static void irq_restore(uint32_t f) { (void)f; }
-static uint32_t fl_jedec_ram(void) { return 0x856014u; }   /* (persist_boot: the expected part) */
+#ifndef TEST_JEDEC
+#define TEST_JEDEC 0x856014u                          /* the Puya P25Q80 of the first units */
+#endif
+static uint32_t fl_jedec_ram(void) { return TEST_JEDEC; }   /* (persist_boot: a known part) */
 static void fl_plain_window_init(void) {}
 #define FL_FAR(fn) (fn)
 #include "../firmware/src/storage.c"
