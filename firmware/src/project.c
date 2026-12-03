@@ -1083,13 +1083,20 @@ static uint8_t persist_repair;                  /* boot repair must retry even w
 static uint32_t persist_retry_ms;
 #endif
 
+/* The 1 MiB SPI NOR parts the FM-1 ships with (same JieLi AC791N, same size and layout, same standard NOR commands):
+ * the Puya P25Q80 of the first units and the UC25HQ80 of the ones sold since autumn 2026 */
+#ifndef FL_JEDEC_OK
+#define FL_JEDEC_P25Q80   0x856014u
+#define FL_JEDEC_UC25HQ80 0xB36014u
+#define FL_JEDEC_OK(id)   ((id) == FL_JEDEC_P25Q80 || (id) == FL_JEDEC_UC25HQ80)
+#endif
 static void persist_boot(void)                    /* before settings_init / panel_init */
 {
 #if MELODEE_FLASH
     persist_t p;
     boot_work.state = 0;
     uint32_t f = irq_save();
-    flash_ok = FL_FAR(fl_jedec_ram)() == 0x856014u;       /* the expected 1 MiB part, else stay RAM-only */
+    flash_ok = FL_JEDEC_OK(FL_FAR(fl_jedec_ram)());       /* a known 1 MiB part (P25Q80, UC25HQ80), else stay RAM-only */
     irq_restore(f);
     if (!flash_ok)
         return;
