@@ -2,6 +2,7 @@
   "what": "VintageS (VintageM) – Sound-focused synthesizer module for M-VAVE FM-1",
   "author": "jazzfolderPARLA",
   "kinds": ["synth"],
+  "image": "docs/Vintagemodule.png",
   "sounds": "licensed: GPL-3.0-only (Prophet-5, CZ-1, SID and FM6 banks from Melodee; Juno-106 from fm-106; Jupiter-8 from Mini-Ju08; OB-X/OB-8 from OberVave)",
   "verify": "hub-71957f4d"
 }
