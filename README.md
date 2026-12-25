@@ -1,146 +1,112 @@
-<img width="1024" height="1024" alt="Vintage Module Logo" src="https://github.com/user-attachments/assets/8c91bd0a-c776-4f9f-8023-bc58fa83f480" />
+# VintageS (VintageM): custom firmware for the M-VAVE FM-1
 
-# 🎛️ VINTAGES (VintageM)
-### Custom Synthesizer Firmware for the M-VAVE FM-1
+Turns the FM-1 into a classic-synth module for playing live: several engines, two layers, Bluetooth MIDI and 12 Combis.
 
-[![License: GPL-3.0](https://shields.io)](LICENSE)
-[![Hardware: M-VAVE FM-1](https://shields.io)](#)
-[![Architecture: No Sequencer](https://shields.io)](#)
+![VintageS](docs/VintageModule.png)
 
-*A sound-focused synthesizer module with **no sequencer and no arpeggiator**, multiple classic sound banks, a simplified two-track mixer, and a streamlined panel built for live performance.*
+> **Unofficial firmware. Use at your own risk.** Back up your sounds before installing.
 
-<br>
-<img width="1152" height="864" alt="FM1 Vintage Module" src="https://github.com/user-attachments/assets/ca3e830a-d07f-4042-b1b5-b562134373c6" />
+**[Download the latest release](https://github.com/jazzfolderPARLA/VintageS/releases/latest)** (firmware and PDF manuals) · **[Backup page](https://jazzfolderparla.github.io/VintageS/backup.html)** (in Spanish)
 
+## Features
 
-</div>
+- Single, Dual and Split layers
+- 12 Combis to recall a complete setup
+- Bluetooth MIDI: connect to a BLE-MIDI controller, or let a phone or computer connect to the FM-1
+- Arpeggiator and three effects per layer
+- Favorites, categories and user sounds
+- USB MIDI, TRS MIDI input and USB audio
 
----
+There is **no sequencer, pattern recording or Sound Designer**.
 
-> [!NOTE]
-> Based on [**Melodee**](https://github.com/keremimo/melodee) by Kerem Kilic, which is itself based on [**Felucca**](https://github.com/hugelton/Felucca) by Leo Kuroshita (Hügelton Instruments). See *Credits* and *License* at the bottom of your file.
+## Sound banks
 
-## ✨ Features at a Glance
+| Bank | Engine | User sounds |
+|---|---|---|
+| A | DX7 (6-operator FM) | F001–F064 |
+| B | Prophet-5 | P001–P128 |
+| C | Juno-106 | U01–U64 (general slots) |
+| D | Casio CZ-1 and SID | Z001–Z128 (CZ), U01–U64 (SID) |
+| E | Jupiter-8 (Single only) | Cannot be saved yet |
+| F | OberVave (Single only) | Cannot be saved yet |
 
-- 🎹 **Multiple Synth Engines:** Classic analog & digital sound banks selectable directly from the panel.
-- 🎚️ **Two-Track Live Mixer:** Dedicated volume and pan per track on the <kbd>GLO</kbd> page.
-- 🌊 **Dual FX Architecture:** 3 serial insert effects per track + 3 shared global effects (`CHAIN` or `SPLIT` routing).
-- 🔍 **Smart Preset Browser:** Filter by categories, favorites, or recently played sounds.
-- 💾 **Direct Preset Saving:** Saves tones together with their complete effect chains.
-- 🎛️ **Per-Track Pitch Bend:** Configurable range (`−12` to `+12` semitones) per track.
-- 🔌 **Full Connectivity:** Stereo USB audio, class-compliant USB MIDI, TRS MIDI, and native SysEx import/export (`DX7`, `CZ-1`, `Prophet`).
-- 🔄 **Safe Rollback:** Return to the official M-VAVE firmware at any time.
+## Quick guide
 
----
+| Button | Tap | Hold |
+|---|---|---|
+| HOME | Main screen | System menu |
+| SCL | Next bank | Sound list of the bank |
+| SEQ | Single / Dual / Split | Hold and release: Combis |
+| ARP | Arpeggiator on/off | Arpeggiator settings |
+| SAVE | Save screen | Save to the original slot |
+| REC | Show favorites | Add or remove a favorite |
+| PLAY | Sounds / monitor view | PANIC (all notes off) |
+| EDIT | Engine editing | Undo the last sound load |
+| GLO | Mixer and global pages | Shortcuts |
 
-## 🎹 Sound Engines & Banks
+- **Layer B:** hold SEQ and turn PRESETS (sound) or tap SCL (bank).
+- **Split point:** hold SEQ and press a key.
+- **Pages:** turn SELECT, or press the section button again.
 
-> **Quick Bank Switch:** Long-press <kbd>SCL</kbd> to enter the sound banks, then turn <kbd>SELECT</kbd> to switch between banks (`A`, `B`, `C`, `D`, `E`…). *(The DRUM engine was removed to free DSP and flash space for extra synth engines).*
+### Combis
 
-| Bank / Engine | Architecture & Capabilities | Polyphony & Slots |
-| :--- | :--- | :--- |
-| **PROPHET** | **Sequential Prophet-5 Rev 4:** Dual oscillators with hard sync, Poly-Mod, LFO & noise-wheel modulation, SSI (Rev 1/2) or Curtis (Rev 3) 4-pole filter, dual envelopes, Vintage knob, glide, and unison. | **8 voices** (Dual-Core) / **5** (Single)<br>`200 Factory` · `128 User (P001–P128)` |
-| **FM6** | **6-Operator FM (Dexed-based):** 32 algorithms, operator/envelope/LFO/pitch pages, DX7 SysEx import, and selectable `MODERN` / `MARK I` / `OPL` modes. | **Up to 16 voices**<br>`64 Native User (F001–F064)` |
-| **CZ-1** | **Casio Phase Distortion:** Dual lines with independent 8-point pitch, timbre, and volume envelopes, ring & noise mod, detune, and vibrato. | **Native CZ Engine**<br>`64 Factory` · `128 User (Z001–Z128)` |
-| **SID** | **Commodore MOS 6581 / 8580 (reSID):** Register-level emulation with 3 oscillators, pulse, triangle, saw, noise, ring mod, hard sync, and switchable chip models. | **6581 / 8580 Models**<br>`32 Factory Presets` |
-| **JUNO** *(Bank E)* | **Juno-Style Synth:** ⚠️ *Add a one-line description (voices, DCO, chorus, etc.) and note if single-mode only.* | ⚠️ *Add voices / slots* |
-| **OBERVAVE** Bank F) * Oberheim.* | ⚠️ *Add details* |
+Hold SEQ for a second and release. Pick a slot with PRESETS, choose LOAD or SAVE with knob 3, confirm with OCT+. Leave with OCT-.
 
-<br>
+A Combi remembers *which* sounds are used, not unsaved edits to them. Save your edited sound as a user sound first.
 
-<!-- 🖼️ ARRASTRA AQUÍ TU SEGUNDA IMAGEN (ej. diagrama de controles o pantallas de motores) -->
-<p align="center">
-  <img src="URL_DE_TU_IMAGEN_2" alt="VintageS Panel & Controls" width="85%">
-</p>
+### Bluetooth
 
----
+Press GLO until the BLUETOOTH page, then OCT+.
 
-## 🔍 Preset Browser & Favorites
+- **CONNECT OUT:** pick a BLE-MIDI device from the list.
+- **VISIBLE:** connect from an app and look for **VintageM**.
 
-Turn <kbd>PRESETS</kbd> to open the sound browser:
+Bluetooth carries MIDI only, not audio.
 
-- **Navigation:** <kbd>KNOB 1</kbd> selects the list · <kbd>KNOB 2</kbd> scrolls through sounds.
-- **Categories:** `FAV` · `RECENT` · `BASS` · `LEAD` · `PAD` · `KEYS` · `ORGAN` · `STRING` · `BRASS` · `WIND` · `PLUCK` · `BELL` · `DRUM` · `FX` · `OTHER`.
-- **Init Sound:** Turn <kbd>KNOB 4</kbd> to pick an engine and start from a clean **INIT** patch (or hold <kbd>OCT+</kbd> in a sound's sheet and select *Init sound*).
-- **Knob Acceleration:** Slow turns step 1-by-1; fast spins jump by `3`, `5`, or `8` steps. Disable via `MENU > KNOB ACCEL > OFF`.
-- **Quick Revert:** Hold <kbd>SAVE</kbd> while browsing to restore your previous sound.
-- ⚠️ *Add the exact button/knob gesture used to toggle preset favorites.*
+## Install (macOS)
 
-<details>
-<summary><b>🎼 Scale Favorites & Tuning (Click to expand)</b></summary>
-<br>
+Download `VintageM-x.y.fwsc` from the release, and this repository as a ZIP (Code > Download ZIP). Put the firmware file in the unzipped folder, open Terminal there and run:
 
-- Press <kbd>SCL</kbd> twice to open the scale settings page (`ROOT`, `FAV`, `QNT`, `TRN`).
-- Turn <kbd>KNOB 2 (FAV)</kbd> to add or remove the active scale from your favorites without altering the tuning.
-- Favorites persist across power cycles and appear under the `FAV` family via <kbd>KNOB 1</kbd>.
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+pip install mido python-rtmidi
+python3 tools/fm1_install.py --port VintageM --info
+python3 tools/fm1_install.py --port VintageM VintageM-x.y.fwsc
+```
 
-</details>
+Replace `x.y` with the version you downloaded. Coming from the official firmware, leave out `--port VintageM`. Do not unplug or switch off while installing.
 
----
+- **Interrupted update:** run the last command again. Holding OCT- at power-on enters update mode.
+- **Back to the official firmware:** use M-VAVE’s own updater.
 
-## 💾 Saving & SysEx Management
+## Backup
 
-> [!IMPORTANT]
-> **Preset-Only Workflow:** This firmware does not use projects. Pressing <kbd>SAVE</kbd> stores the active tone together with all its track and shared effect settings (playback must be stopped).
+Open the [backup page](https://jazzfolderparla.github.io/VintageS/backup.html) in Chrome or Edge with the FM-1 connected by USB. **Guardar copia** saves a backup and **Restaurar copia** restores it.
 
-1. Press <kbd>SAVE</kbd> and choose whether to overwrite the current slot or pick a new one.
-2. Scroll to the destination slot using <kbd>PRESETS</kbd> (`U01–U64` for general engines, or native slots for Prophet/FM6/CZ-1).
-3. Press the assigned confirmation key.
+Combis and Bluetooth pairings are **not** included yet.
 
-- **SysEx Import:** Sending a valid `DX7`, `CZ-1`, `Prophet`, or `Melodee` `.syx` dump over USB automatically opens the matching `USER` list. Pick a slot with <kbd>KNOB 1</kbd>, press <kbd>OCT+</kbd>, and select **Import here**.
-- **Bulk Operations:** Hold <kbd>OCT+</kbd> and turn <kbd>SELECT</kbd>, <kbd>KNOB 1</kbd>, or <kbd>KNOB 2</kbd> to highlight a range of slots. Release and tap <kbd>OCT+</kbd> to **Send selected**, **Erase selected**, or **Clear selection**.
+## Building
 
----
+Builds run on GitHub Actions. A tag named `vm-x.y` builds a release and attaches the firmware to it.
 
-## 🎚️ Two-Track Mixer & Pitch Bend
+## Credits
 
-Press <kbd>GLO</kbd> to access the live mixer:
+- [Melodee](https://github.com/keremimo/melodee) by Kerem Kilic (@keremimo), including Bluetooth MIDI
+- [Felucca](https://github.com/hugelton/Felucca) by Leo Kuroshita (@kurogedelic), Hügelton Instruments
+- OberVave engine: [zvenson/obervave](https://github.com/zvenson/obervave)
+- Juno-106 from fm-106; Jupiter-8 from Mini-Ju08
+- FM6: msfa from Dexed (Apache-2.0)
+- CZ-1: uPD933 model by Devin Acker, MAME (BSD-3-Clause)
+- SID: after reSID by Dag Lem (GPL-2.0-or-later)
+- Font: Rubik (SIL OFL 1.1)
 
-| Control | Parameter |
-| :--- | :--- |
-| <kbd>KNOB 1</kbd> | **Track 1 Volume** (Main track) |
-| <kbd>KNOB 2</kbd> | **Track 2 Volume** |
-| <kbd>KNOB 3</kbd> | **Track 1 Pan** (`L / R`) |
-| <kbd>KNOB 4</kbd> | **Track 2 Pan** (`L / R`) |
-| <kbd>MASTER</kbd> | **Overall Output Volume** |
-| <kbd>ALGORITHM</kbd> | **Select Active Track** (`Track 1` / `Track 2`) |
+## License
 
-- **Pitch Bend Range:** Navigate to `GLO > MIDI > BEND 1 / BEND 2` and use <kbd>KNOB 3</kbd> and <kbd>KNOB 4</kbd> to set the range from **`−12` to `+12` semitones**.
+Code: GPL-3.0-only. See [`LICENSE`](LICENSE), [`LICENSING.md`](LICENSING.md) and [`LICENSES/`](LICENSES).
 
----
+The Bluetooth radio tables derive from M-VAVE’s FM-1 V15 image, see [`LICENSES/BLE-RF-TABLES.md`](LICENSES/BLE-RF-TABLES.md).
 
-## 🌊 Effects Engine
+Factory presets modelled on or taken from commercial instruments remain the property of their rights holders and are not covered by the GPL.
 
-### 1. Track Inserts (`FX 1` → `FX 2` → `FX 3`)
-Each track features **three serial insert slots** (repeated effect types allowed). Press <kbd>FX</kbd> and turn <kbd>SELECT</kbd> to switch slots:
-
-- <kbd>KNOB 1</kbd> **Type:** `OFF`, `PHASER`, `WIDTH`, `FORMANT`, `TAPE`, `SPIT`, `ECHO`, `ROOM`, `REVERB`, `CHORUS`
-- <kbd>KNOB 2</kbd> **MIX** (Dry / Wet balance)
-- <kbd>KNOB 3</kbd> **Rate / Size** (Echo time, Room/Reverb size)
-- <kbd>KNOB 4</kbd> **Character** (Depth, focus, jitter, bite, repeats, or decay)
-
-<details>
-<summary><b>📖 View All 9 Insert Effects Specifications</b></summary>
-<br>
-
-| Effect | DSP & Sonic Behavior |
-| :--- | :--- |
-| **Phaser** | Four all-pass filter sections per stereo channel (`11.025 kHz`). |
-| **Width** | Processes the left channel while keeping the right dry (`11.025 kHz`). |
-| **Formant** | Steps through five distinct vocal vowel filter shapes (`11.025 kHz`). |
-| **Tape** | Drifting crossover filters with high-frequency roll-off; `JITTER` adds analog wow/flutter (`11.025 kHz`). |
-| **Spit** | Abruptly retuned resonant band-pass filter with saturation (`11.025 kHz`). |
-| **Echo** | Short character delay (`10–370 ms` at `11.025 kHz`). |
-| **Room** | Compact damped four-comb acoustic space (`11.025 kHz`). |
-| **Reverb** | Diffused stereo 8-delay feedback tank (`5.5125 kHz`); `DEPTH` scales from tight room to deep wash. |
-| **Chorus** | Dual modulated stereo delay taps at full **`44.1 kHz`** (no feedback). |
-
-*Note: Synths and dry signal paths always run at full `44.1 kHz`. If DSP RAM fills up, the active slot safely bypasses and displays `MEMORY FULL`.*
-
-</details>
-
-### 2. Shared Send Bus (`CHAIN` vs `SPLIT`)
-Turn <kbd>SELECT</kbd> past the track inserts to configure **FX SEND** and **SEND FX 1–3**:
-
-- **`CHAIN` (Default):** All three global slots run in series as a single master rack, fed by one send knob per track.
-- **`SPLIT`:** Unlinks the three slots into independent parallel buses (`FX SENDS > SEND 1–3`), giving each track individual send levels into each global effect.
+This project is not affiliated with or endorsed by M-VAVE, Sequential, Yamaha, Casio, Roland, Oberheim, Commodore or Hügelton Instruments. All trademarks belong to their owners.
