@@ -3,6 +3,8 @@
 Turns the FM-1 into a classic-synth module for playing live: several engines, two layers, Bluetooth MIDI and 12 Combis.
 
 ![VintageS](docs/VintageModule.png)
+<img width="1700" height="2330" alt="VintageS-panel-EN" src="https://github.com/user-attachments/assets/1c27323b-165f-4fb1-a08d-ae7f9970411f" />
+
 
 > **Unofficial firmware. Use at your own risk.** Back up your sounds before installing.
 
