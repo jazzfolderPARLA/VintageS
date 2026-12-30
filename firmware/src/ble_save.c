@@ -8,6 +8,9 @@ typedef struct { uint32_t magic, seq, len, crc; } ble_save_hdr_t;
 #define BLE_SAVE_MAGIC 0x53454C42u
 #define COMBI_AT 512u                          /* in the same sector: {magic, crc, combi[]} */
 #define COMBI_MAGIC 0x49424D43u
+#define SET_AT 2048u                           /* the Setlists, same layout */
+#define SET_MAGIC 0x54534C53u
+_Static_assert(COMBI_AT + 8u + sizeof combi <= SET_AT && SET_AT + 8u + sizeof setlist <= 4096u, "record layout");
 _Static_assert(COMBI_AT + 8u + sizeof combi <= 4096u, "Combis fit the sector");
 _Static_assert(sizeof(ble_save_hdr_t) + sizeof(mel_ble_saved_t) <= 256u, "BLE record fits one page");
 static uint32_t ble_save_seq;
@@ -16,6 +19,7 @@ static uint8_t ble_save_copy;                  /* 0: A holds the newest (or none
 static void ble_save_load(void)
 {
     memset(combi, 0, sizeof combi);
+    memset(setlist, 0, sizeof setlist);
     if (!flash_ok) return;
     for (uint32_t c = 0; c < 2u; c++) {
         uint32_t at = c ? BLE_SAVE_B : BLE_SAVE_A;
@@ -26,6 +30,9 @@ static void ble_save_load(void)
         if (ble_save_seq && h.seq <= ble_save_seq) continue;
         ble_save_seq = h.seq; ble_save_copy = (uint8_t)c; mb_saved = s;
         uint32_t ch[2];
+        if (st_read(at + SET_AT, ch, sizeof ch) || ch[0] != SET_MAGIC
+            || st_read(at + SET_AT + 8u, setlist, sizeof setlist) || st_crc32(setlist, sizeof setlist) != ch[1])
+            memset(setlist, 0, sizeof setlist);
         if (!st_read(at + COMBI_AT, ch, sizeof ch) && ch[0] == COMBI_MAGIC
             && !st_read(at + COMBI_AT + 8u, combi, sizeof combi) && st_crc32(combi, sizeof combi) == ch[1]) continue;
         memset(combi, 0, sizeof combi);
@@ -50,7 +57,8 @@ static void ble_save_poll(void)
     mb_lock(); s = mb_saved; mb_unlock();
     ble_save_hdr_t h = {BLE_SAVE_MAGIC, ble_save_seq + 1u, sizeof s, st_crc32(&s, sizeof s)};
     uint32_t ch[2] = {COMBI_MAGIC, st_crc32(combi, sizeof combi)};
-    if (st_erase(at) || st_prog(at + COMBI_AT, ch, sizeof ch) || st_prog(at + COMBI_AT + 8u, combi, sizeof combi)
+    uint32_t sh[2] = {SET_MAGIC, st_crc32(setlist, sizeof setlist)};
+    if (st_erase(at) || st_prog(at + SET_AT, sh, sizeof sh) || st_prog(at + SET_AT + 8u, setlist, sizeof setlist) || st_prog(at + COMBI_AT, ch, sizeof ch) || st_prog(at + COMBI_AT + 8u, combi, sizeof combi)
         || st_prog(at + sizeof h, &s, sizeof s) || st_prog(at, &h, sizeof h)) { failed_at = fm1_ms | 1u; return; }
     failed_at = 0; ble_save_seq = h.seq; ble_save_copy = (uint8_t)c; mb_committed = rev; combi_dirty = 0;
 }

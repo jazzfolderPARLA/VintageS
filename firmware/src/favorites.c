@@ -48,8 +48,23 @@ static int scale_favorite_set(uint32_t scale, int on)
 }
 static int p5_favorite_has(uint32_t slot,int factory);
 static int p5_favorite_set(uint32_t slot,int on,int factory);
+/* Rows with their own tag (bytes 28..31): 6 the FM6 user slots, 7 the JUPITER-8. FM user stars used to share
+ * row 12 with the DX7 ROM sounds 24..87 (starring one starred the other); JUPITER-8's engine index is past the
+ * 16 rows, so it could not be starred at all. */
+static int fav_tagged(uint32_t row)
+{
+    const uint8_t *p = favorites.factory[row];
+    return p[28] == 'V' && p[29] == 'S' && p[30] == 'F' && p[31] == 1;
+}
+static uint32_t fav_own_row(uint32_t engine)
+{
+    return engine == USER_NATIVE_FM ? 6u : engine == ENGI_JU08 ? 7u : 0u;
+}
 static int favorite_has(uint32_t engine, uint32_t preset)
 {
+    uint32_t own = fav_own_row(engine);
+    if (own)
+        return preset < (own == 6u ? 64u : 224u) && fav_tagged(own) && ((favorites.factory[own][preset / 8u] >> (preset % 8u)) & 1u);
     if(engine==ENGI_PROPHET || engine==USER_NATIVE_P5)return p5_favorite_has(preset,engine==ENGI_PROPHET);
     if(engine==USER_NATIVE_FM || engine==USER_NATIVE_CZ){if(preset>=(engine==USER_NATIVE_FM?64u:128u))return 0;preset+=engine==USER_NATIVE_FM?24u:65u;engine=engine==USER_NATIVE_FM?ENGI_FM6:ENGI_CZ;}
     if (engine == USER_GENERAL)
@@ -59,6 +74,15 @@ static int favorite_has(uint32_t engine, uint32_t preset)
 }
 static int favorite_set(uint32_t engine, uint32_t preset, int on)
 {
+    uint32_t own = fav_own_row(engine);
+    if (own) {
+        uint8_t *p = favorites.factory[own];
+        if (preset >= (own == 6u ? 64u : 224u) || favorite_has(engine, preset) == !!on) return 0;
+        if (!fav_tagged(own)) { memset(p, 0, 28); p[28] = 'V'; p[29] = 'S'; p[30] = 'F'; p[31] = 1; }
+        if (on) p[preset / 8u] |= (uint8_t)(1u << (preset % 8u));
+        else p[preset / 8u] &= (uint8_t)~(1u << (preset % 8u));
+        return 1;
+    }
     if(engine==ENGI_PROPHET || engine==USER_NATIVE_P5)return p5_favorite_set(preset,on,engine==ENGI_PROPHET);
     if(engine==USER_NATIVE_FM || engine==USER_NATIVE_CZ){if(preset>=(engine==USER_NATIVE_FM?64u:128u))return 0;preset+=engine==USER_NATIVE_FM?24u:65u;engine=engine==USER_NATIVE_FM?ENGI_FM6:ENGI_CZ;}
     if (engine >= NENGINES || (engine == USER_GENERAL ? preset >= UP_SLOTS : engine >= 16u || preset >= 256u))

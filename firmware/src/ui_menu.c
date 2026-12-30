@@ -82,6 +82,7 @@ static void draw_menu(void)
 #if MELODEE_BLE
     if (ui.menu == 3) { draw_ble_page(); return; }
     if (ui.menu == 4) { draw_combi_page(); return; }
+    if (ui.menu == 5) { draw_set_page(); return; }
 #endif
     if (!ui.force && sig == ui.menu_sig)
         return;
@@ -170,6 +171,7 @@ static void menu_input(uint32_t oct)                  /* oct: ui_input.c oct_tap
 #if MELODEE_BLE
     if (ui.menu == 3) { ble_page_input(oct); return; }
     if (ui.menu == 4) { combi_page_input(oct); return; }
+    if (ui.menu == 5) { set_page_input(oct); return; }
 #endif
     if (back) {
         menu_close();

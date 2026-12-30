@@ -182,6 +182,9 @@ static void draw_combi_page(void);     /* combi.c */
 static void combi_page_open(void);
 static void combi_page_input(uint32_t oct);
 static void combi_store(uint32_t s);
+static void draw_set_page(void);       /* setlist.c */
+static void set_page_open(void);
+static void set_page_input(uint32_t oct);
 #endif
 static void designer_draw(void);
 static int designer_screen(void);

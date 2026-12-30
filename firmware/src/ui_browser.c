@@ -20,7 +20,7 @@ static const char *const BR_CAT[CAT_N] = {"-", "Bass", "Lead", "Pad", "Pluck", "
                                           "Organ", "Strings", "Brass", "Wind", "Bells"};
 static const char *browser_list_name(uint32_t m)
 {
-    return m == LM_ALL ? "All" : m == LM_FAV ? "Faves" : m == LM_RECENT ? "Recent" :
+    return m == LM_ALL ? "All" : m == LM_FAV ? "Faves" : m == LM_USER ? "User" : m == LM_RECENT ? "Recent" :
            BR_CAT[m - LM_CAT < NELEM(CAT_ORDER) ? CAT_ORDER[m - LM_CAT] : CAT_OTHER];
 }
 static int browser_shown_fav(void)                      /* the sound shown is a favourite */
@@ -121,7 +121,7 @@ static void browser_list(uint32_t cur, uint32_t total)
     brv.list = sig;
     cv_begin(BR_LIST_W, BR_BODY_H, T_BG);
     if (!total) {
-        cv_text_c(80, 70, &AF_S, m == LM_FAV ? "No favourites" : m == LM_RECENT ? "Nothing loaded yet" : "No sounds",
+        cv_text_c(80, 70, &AF_S, m == LM_FAV ? "No favourites" : m == LM_USER ? "No saved sounds" : m == LM_RECENT ? "Nothing loaded yet" : "No sounds",
                   T_MID, T_BG);
         cv_blit(BR_SIDE_W, BR_TOP_H);
         return;

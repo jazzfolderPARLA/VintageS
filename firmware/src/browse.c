@@ -214,7 +214,8 @@ static void recent_push(uint32_t src, uint32_t k)
  * engine uses (lcat: CAT_*, 0 none; earlier firmware ignores it and keeps showing ALL / FAV as favorites.filter says,
  * as do the editor and backups); RECENT is not kept */
 #define list_lcat (favorites.factory[15][29])
-enum { LM_ALL, LM_FAV, LM_RECENT, LM_CAT };
+enum { LM_ALL, LM_FAV, LM_USER, LM_RECENT, LM_CAT };   /* USER: every saved sound, all banks */
+#define LCAT_USER 0xFEu                                 /* list_lcat while LIST is USER */
 #define LM_N (LM_CAT + NELEM(CAT_ORDER))
 static uint8_t list_recent;
 /* ATMOS: SCL held opens the browser on the sounds of the bank that is playing and nothing else: no LIST (ALL / FAV / RECENT /
@@ -237,6 +238,8 @@ static uint32_t list_mode(void)
         return LM_FAV;
     if (list_recent)
         return LM_RECENT;
+    if (list_lcat == LCAT_USER)
+        return LM_USER;
     for (i = 0; i < NELEM(CAT_ORDER); i++)
         if (CAT_ORDER[i] == list_lcat)
             return LM_CAT + i;
@@ -247,17 +250,17 @@ static void list_set(uint32_t m)
     list_bank = 0;
     favorites.filter = m == LM_FAV;
     list_recent = m == LM_RECENT;
-    list_lcat = (uint8_t)(m >= LM_CAT && m < LM_N ? CAT_ORDER[m - LM_CAT] : 0u);
+    list_lcat = (uint8_t)(m == LM_USER ? LCAT_USER : m >= LM_CAT && m < LM_N ? CAT_ORDER[m - LM_CAT] : 0u);
     brw.on = 0;
 }
 static const char *list_name(uint32_t m)
 {
-    return m == LM_ALL ? "ALL" : m == LM_FAV ? "FAV" : m == LM_RECENT ? "RECENT" :
+    return m == LM_ALL ? "ALL" : m == LM_FAV ? "FAV" : m == LM_USER ? "USER" : m == LM_RECENT ? "RECENT" :
            CAT_NAME[m - LM_CAT < NELEM(CAT_ORDER) ? CAT_ORDER[m - LM_CAT] : CAT_OTHER];
 }
 static int list_keep(uint32_t m, uint32_t src, uint32_t k)
 {
-    return m == LM_ALL ? 1 : m == LM_FAV ? favorite_has(src, k) :
+    return m == LM_ALL ? 1 : m == LM_FAV ? favorite_has(src, k) : m == LM_USER ? src_slot(src) :
            m >= LM_CAT && m < LM_N ? entry_cat(src, k) == CAT_ORDER[m - LM_CAT] : 0;
 }
 
@@ -414,7 +417,7 @@ static void browse_turn(uint32_t role, int32_t s)
         brw.on = 0;
     loaded = list_cur(&total);
     if (!total) {
-        ui_message(m == LM_FAV ? "NO FAVORITES" : m == LM_RECENT ? "NO RECENT SOUNDS" : "NO SOUNDS IN LIST");
+        ui_message(m == LM_FAV ? "NO FAVORITES" : m == LM_USER ? "NO SAVED SOUNDS" : m == LM_RECENT ? "NO RECENT SOUNDS" : "NO SOUNDS IN LIST");
         return;
     }
     d = list_accel(role, s, total, &fast);

@@ -159,7 +159,10 @@ static uint32_t layer_gesture(uint32_t now, uint32_t combo)
     if (ly_down(l)) {
         if (!(*t0 & (LY_OPEN | LY_DEAD)) &&
             (combo || now - (*t0 & ~15u) >= (uint32_t)HOLD_MS[settings_hold % 4u] * 1000u * FM1_TICKS_PER_US)) {
-            *t0 |= LY_DEAD;                             /* GLO's quick layer is off: held, it does nothing (no tap either) */
+            *t0 |= LY_DEAD;                             /* GLO's quick layer is off: held, no tap */
+#if MELODEE_BLE
+            if (l == LAYER_GLO && !combo) set_page_open();   /* ... GLO held: the Setlists */
+#endif
         }
         return 0;
     }

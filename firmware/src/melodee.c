@@ -118,6 +118,7 @@
 #if MELODEE_BLE
 #include "ui_ble.c"
 #include "combi.c"             /* SEQ held: COMBI */
+#include "setlist.c"           /* GLO held: SETLIST */
 #endif
 #include "ui_menu.c"
 #include "ui_input.c"
